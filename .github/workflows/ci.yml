@@ -1,0 +1,24 @@
+name: CI
+
+on: push
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получение кода (checkout)
+        uses: actions/checkout@v4
+
+      - name: Сборка Docker-образа
+        run: docker build -t my-site:ci .
+
+      - name: Запуск контейнера
+        run: docker run -d -p 8080:80 --name site my-site:ci
+
+      - name: Проверка работы приложения (тест)
+        run: |
+          sleep 3
+          curl -s http://localhost:8080 | grep "Привет из облака"
+
+      - name: Остановка контейнера
+        run: docker stop site
